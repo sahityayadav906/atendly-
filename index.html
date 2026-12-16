@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F5F4F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Attendly" />
+  <title>Attendly — Minimal Student Attendance &amp; Marks</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-stone: #F5F4F0;
+      --card-white: #FFFFFF;
+      --border-hairline: #E5E3DC;
+      --text-primary: #1A1C1E;
+      --text-secondary: #686D76;
+      --accent-slate: #5A748E;
+      --accent-sage: #5F956E;
+      --accent-sage-bg: #EAF3EC;
+      --accent-terracotta: #C1684E;
+      --accent-terracotta-bg: #F9ECE8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-stone);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .hairline-card {
+      background-color: var(--card-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(26, 28, 30, 0.025);
+    }
+
+    .pill-badge {
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sage-pill {
+      background-color: var(--accent-sage-bg);
+      color: #3E6E4B;
+    }
+
+    .terra-pill {
+      background-color: var(--accent-terracotta-bg);
+      color: #A24C34;
+    }
+
+    .slate-pill {
+      background-color: #EDF1F5;
+      color: #415870;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-ghost:hover {
+      background: #F9F8F5;
+    }
+    .btn-ghost:active {
+      transform: scale(0.96);
+    }
+
+    .btn-dark {
+      background: #1A1C1E;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-dark:hover {
+      background: #2E3236;
+    }
+    .btn-dark:active {
+      transform: scale(0.96);
+    }
+
+    .tab-btn-active {
+      color: #1A1C1E;
+      font-weight: 600;
+    }
+    .tab-btn-inactive {
+      color: #8A8F98;
+      font-weight: 500;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlide 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="pb-24 md:pb-10">
+
+  <!-- Top Minimal Header -->
+  <header class="sticky top-0 z-30 border-b border-[#E5E3DC] bg-[#F5F4F0]/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E3DC] bg-white shadow-sm">
+          <svg class="h-5 w-5 text-[#1A1C1E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V10" />
+            <path d="M18 20V4" />
+            <path d="M6 20v-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-semibold tracking-tight text-[#1A1C1E] leading-none">Attendly</h1>
+          <p class="mt-0.5 text-xs text-[#686D76]">Thursday, Dec 17 · Sem 4</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Target Selector (visible on all screen sizes) -->
+        <div class="flex items-center gap-1 rounded-full border border-[#E5E3DC] bg-white px-2.5 py-1.5 text-xs text-[#686D76]">
+          <span class="hidden sm:inline">Target:</span>
+          <select id="target-select" aria-label="Attendance Target Percentage" class="bg-transparent font-semibold text-[#1A1C1E] focus:outline-none cursor-pointer">
+            <option value="75">75%</option>
+            <option value="80">80%</option>
+            <option value="85">85%</option>
+          </select>
+        </div>
+
+        <button id="btn-reset" type="button" class="btn-ghost rounded-full px-3 py-1.5 text-xs font-medium text-[#686D76]" title="Reset demo data">
+          Reset
+        </button>
+
+        <button id="btn-install-top" type="button" class="btn-dark flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium shadow-sm">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Install</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Installable Web App Banner (dismissible) -->
+  <div id="pwa-banner" class="mx-auto mt-4 max-w-6xl px-4 sm:px-6">
+    <div class="hairline-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-white/85">
+      <div class="flex items-center gap-3">
+        <span class="flex h-2 w-2 rounded-full bg-[#5F956E] shrink-0"></span>
+        <p class="text-xs text-[#686D76]">
+          <strong class="font-semibold text-[#1A1C1E]">Install Attendly on your device</strong> — works as a standalone web app on phone &amp; desktop.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-install-banner" type="button" class="rounded-full bg-[#EDF1F5] px-3 py-1 text-xs font-semibold text-[#415870] hover:bg-[#E1E8EF] transition cursor-pointer">
+          Get App
+        </button>
+        <button id="btn-dismiss-banner" type="button" class="text-xs text-[#8A8F98] hover:text-[#1A1C1E] px-1.5 py-1 cursor-pointer" aria-label="Dismiss banner">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main 3-Column Bento / Tabbed Layout -->
+  <main class="mx-auto mt-5 max-w-6xl px-4 sm:px-6">
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+
+      <!-- SECTION 1: TODAY (Home) -->
+      <section id="panel-today" class="space-y-4 animate-in">
+        <div class="flex items-baseline justify-between px-1">
+          <div>
+            <h2 class="text-lg font-semibold tracking-tight text-[#1A1C1E]">Today</h2>
+            <p class="text-xs text-[#686D76]" id="today-subtitle">Weekly Schedule &amp; Overview</p>
+          </div>
+          <span class="pill-badge slate-pill" id="today-lectures-count">3 Lectures</span>
+        </div>
+
+        <!-- Next Class Highlight Card -->
+        <div class="hairline-card p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#5A748E] animate-pulse"></span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#686D76]">Next Class</span>
+              </div>
+              <h3 class="mt-1 text-sm font-semibold text-[#1A1C1E] truncate" id="next-class-name">Data Structures</h3>
+              <p class="mt-0.5 text-xs text-[#686D76]" id="next-class-meta">in 25 mins · Room 302</p>
+            </div>
+            <button id="btn-next-present" type="button" class="btn-ghost rounded-full px-3 py-1.5 text-xs font-medium shrink-0">
+              Mark Present
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Attendance Arc Card -->
+        <div class="hairline-card p-5 text-center">
+          <p class="text-xs font-medium text-[#686D76]">Overall Attendance</p>
+          <div class="relative mx-auto mt-3 flex w-48 justify-center">
+            <svg viewBox="0 0 200 115" class="w-full overflow-visible">
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#EAE8E1" stroke-width="12" stroke-linecap="round" />
+              <path id="overall-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#5A748E" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="70" class="transition-all duration-500 ease-out" />
+              <line id="target-tick" x1="156" y1="36" x2="164" y2="28" stroke="#5F956E" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+            <div class="absolute bottom-1 flex flex-col items-center">
+              <span class="text-3xl font-bold tracking-tight text-[#1A1C1E]" id="overall-pct">72%</span>
+            </div>
+          </div>
+          <p class="mt-2 text-xs font-medium text-[#686D76]" id="overall-helper">
+            Attend <strong class="text-[#1A1C1E]">3 more classes</strong> to reach 75%
+          </p>
+          <p class="mt-1 text-[11px] text-[#8A8F98]" id="overall-totals">65 / 90 classes attended</p>
+        </div>
+
+        <!-- Day Selector + Lectures Timeline -->
+        <div class="hairline-card p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#686D76]">Schedule</h3>
+            <button id="btn-add-lecture" type="button" class="btn-ghost rounded-full px-2.5 py-1 text-[11px] font-medium">
+              + Lecture
+            </button>
+          </div>
+
+          <!-- Day Pills -->
+          <div id="day-pills" class="mb-3.5 flex items-center justify-between gap-1 rounded-xl bg-[#F5F4F0] p-1">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="lectures-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ATTENDANCE (Subject-wise + 75% Target Line + What-If Simulator) -->
+      <section id="panel-attendance" class="hidden md:block space-y-4 animate-in">
+        <div class="flex items-baseline justify-between px-1">
+          <div>
+            <h2 class="text-lg font-semibold tracking-tight text-[#1A1C1E]">Attendance</h2>
+            <p class="text-xs text-[#686D76]">Semester 4 · Subject Breakdown</p>
+          </div>
+          <button id="btn-add-subject" type="button" class="btn-ghost rounded-full px-3 py-1 text-xs font-medium">
+            + Subject
+          </button>
+        </div>
+
+        <!-- What-If Bunk / Attend Simulator -->
+        <div class="hairline-card p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#1A1C1E]">Attendance Predictor</span>
+            <span class="pill-badge slate-pill" id="sim-result-badge">Projected: 78%</span>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-2.5">
+              <p class="text-[11px] text-[#686D76]">If I attend next</p>
+              <div class="mt-1.5 flex items-center justify-between">
+                <button type="button" id="sim-att-minus" class="btn-ghost h-6 w-6 rounded-full text-xs font-bold">−</button>
+                <span class="text-xs font-bold text-[#3E6E4B]" id="sim-att-val">0 classes</span>
+                <button type="button" id="sim-att-plus" class="btn-ghost h-6 w-6 rounded-full text-xs font-bold">+</button>
+              </div>
+            </div>
+            <div class="rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] p-2.5">
+              <p class="text-[11px] text-[#686D76]">If I miss next</p>
+              <div class="mt-1.5 flex items-center justify-between">
+                <button type="button" id="sim-miss-minus" class="btn-ghost h-6 w-6 rounded-full text-xs font-bold">−</button>
+                <span class="text-xs font-bold text-[#A24C34]" id="sim-miss-val">0 classes</span>
+                <button type="button" id="sim-miss-plus" class="btn-ghost h-6 w-6 rounded-full text-xs font-bold">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Line Card -->
+        <div class="relative hairline-card p-4">
+          <div class="mb-3 flex items-center justify-between text-[11px] text-[#686D76]">
+            <span>0%</span>
+            <span class="font-semibold text-[#5F956E]" id="target-line-label">75% Target</span>
+            <span>100%</span>
+          </div>
+
+          <div class="relative">
+            <div id="target-dashed-line" class="pointer-events-none absolute top-0 bottom-0 z-10 border-l border-dashed border-[#B7B4AA]" style="left: 75%;"></div>
+            <div id="subjects-list" class="space-y-3 relative z-20">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: MARKS & GRADES -->
+      <section id="panel-marks" class="hidden md:block space-y-4 animate-in">
+        <div class="flex items-baseline justify-between px-1">
+          <div>
+            <h2 class="text-lg font-semibold tracking-tight text-[#1A1C1E]">Marks &amp; Grades</h2>
+            <p class="text-xs text-[#686D76]">Academic Progress</p>
+          </div>
+          <button id="btn-add-mark" type="button" class="btn-ghost rounded-full px-3 py-1 text-xs font-medium">
+            + Score
+          </button>
+        </div>
+
+        <!-- GPA & Minimal Trend Line Card -->
+        <div class="hairline-card p-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-2xl font-bold tracking-tight text-[#1A1C1E]" id="gpa-value">3.82 GPA</span>
+              <p class="mt-0.5 text-xs text-[#686D76]" id="gpa-sub">Cumulative GPA · Top 8%</p>
+            </div>
+            <span class="pill-badge sage-pill" id="avg-score-badge">Avg 86%</span>
+          </div>
+          <div class="mt-4 h-24 w-full">
+            <svg id="gpa-chart" viewBox="0 0 280 80" class="h-full w-full overflow-visible">
+              <defs>
+                <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#5A748E" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#5A748E" stop-opacity="0.0" />
+                </linearGradient>
+              </defs>
+              <path id="gpa-area" d="" fill="url(#trendFill)" />
+              <path id="gpa-line" d="" fill="none" stroke="#5A748E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle id="gpa-dot" cx="268" cy="14" r="3.5" fill="#1A1C1E" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Recent Assessments Table Card -->
+        <div class="hairline-card p-4">
+          <h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-[#686D76]">Recent Assessments</h3>
+          <div id="marks-list" class="divide-y divide-[#F0EEE8]">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Upcoming Exams / Deadlines Quick Card -->
+        <div class="hairline-card p-4">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#686D76]">Upcoming Exams</h3>
+            <span class="pill-badge terra-pill">2 This Month</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] px-3 py-2">
+              <span class="font-medium text-[#1A1C1E]">Data Structures Mid-Term</span>
+              <span class="text-[#686D76]">Dec 22</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-[#ECEAE3] bg-[#FAF9F6] px-3 py-2">
+              <span class="font-medium text-[#1A1C1E]">Physics Practical Viva</span>
+              <span class="text-[#686D76]">Dec 26</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E5E3DC] bg-white/95 backdrop-blur-md md:hidden" aria-label="Mobile Navigation">
+    <div class="mx-auto flex max-w-md items-center justify-around py-2">
+      <button type="button" data-tab="today" class="mobile-tab flex flex-col items-center gap-0.5 px-4 py-1 text-xs tab-btn-active cursor-pointer">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>Today</span>
+      </button>
+      <button type="button" data-tab="attendance" class="mobile-tab flex flex-col items-center gap-0.5 px-4 py-1 text-xs tab-btn-inactive cursor-pointer">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Attendance</span>
+      </button>
+      <button type="button" data-tab="marks" class="mobile-tab flex flex-col items-center gap-0.5 px-4 py-1 text-xs tab-btn-inactive cursor-pointer">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+        <span>Marks</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install App Modal -->
+  <div id="install-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1C1E]/35 p-4 backdrop-blur-sm">
+    <div class="hairline-card w-full max-w-md p-6 animate-in">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="pill-badge sage-pill">Web App · Ready to Install</span>
+          <h3 class="mt-2 text-lg font-semibold text-[#1A1C1E]">Install Attendly</h3>
+          <p class="mt-1 text-xs text-[#686D76]">Add Attendly to your phone or desktop for instant, app-like access.</p>
+        </div>
+        <button id="close-install-modal" type="button" class="text-sm text-[#8A8F98] hover:text-[#1A1C1E] p-1 cursor-pointer" aria-label="Close">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <button id="btn-native-install" type="button" class="btn-dark w-full rounded-xl py-2.5 text-xs font-semibold flex items-center justify-center gap-2">
+          <span>Install Now</span>
+        </button>
+
+        <div id="install-guide-box" class="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-3.5 text-xs text-[#686D76] space-y-2">
+          <p class="font-semibold text-[#1A1C1E]">Install from Mobile or Desktop Browser:</p>
+          <p><strong class="text-[#1A1C1E]">Android (Chrome):</strong> Tap <span class="font-mono">⋮</span> → <em>Add to Home screen</em> / <em>Install app</em>.</p>
+          <p><strong class="text-[#1A1C1E]">iPhone (Safari):</strong> Tap Share <span class="font-mono">↑</span> → <em>Add to Home Screen</em>.</p>
+          <p><strong class="text-[#1A1C1E]">Desktop (Chrome/Edge):</strong> Click the Install icon in the address bar.</p>
+        </div>
+
+        <button id="btn-download-html" type="button" class="btn-ghost w-full rounded-xl py-2.5 text-xs font-semibold">
+          Download Standalone App (.html)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Lecture Modal -->
+  <div id="lecture-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1C1E]/35 p-4 backdrop-blur-sm">
+    <div class="hairline-card w-full max-w-sm p-5 animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-semibold text-[#1A1C1E]">Add Lecture</h3>
+        <button id="close-lecture-modal" type="button" class="text-sm text-[#8A8F98] hover:text-[#1A1C1E] cursor-pointer">✕</button>
+      </div>
+      <form id="lecture-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[#686D76] mb-1" for="lec-subject">Subject</label>
+          <select id="lec-subject" class="w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#686D76] mb-1" for="lec-time">Time Slot</label>
+            <input id="lec-time" type="text" required value="16:00 – 17:00" class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#686D76] mb-1" for="lec-room">Room</label>
+            <input id="lec-room" type="text" required value="Room 204" class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" class="btn-dark w-full rounded-xl py-2.5 text-xs font-semibold">Add to Schedule</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Subject Modal -->
+  <div id="subject-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1C1E]/35 p-4 backdrop-blur-sm">
+    <div class="hairline-card w-full max-w-sm p-5 animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-semibold text-[#1A1C1E]">Add Subject</h3>
+        <button id="close-subject-modal" type="button" class="text-sm text-[#8A8F98] hover:text-[#1A1C1E] cursor-pointer">✕</button>
+      </div>
+      <form id="subject-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[#686D76] mb-1" for="subj-name">Subject Name</label>
+          <input id="subj-name" type="text" required placeholder="e.g. Operating Systems" class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#686D76] mb-1" for="subj-attended">Attended</label>
+            <input id="subj-attended" type="number" min="0" value="12" required class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#686D76] mb-1" for="subj-total">Total Classes</label>
+            <input id="subj-total" type="number" min="1" value="16" required class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" class="btn-dark w-full rounded-xl py-2.5 text-xs font-semibold">Save Subject</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Marks Modal -->
+  <div id="mark-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1C1E]/35 p-4 backdrop-blur-sm">
+    <div class="hairline-card w-full max-w-sm p-5 animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-semibold text-[#1A1C1E]">Add Assessment Score</h3>
+        <button id="close-mark-modal" type="button" class="text-sm text-[#8A8F98] hover:text-[#1A1C1E] cursor-pointer">✕</button>
+      </div>
+      <form id="mark-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[#686D76] mb-1" for="mark-subject">Subject</label>
+          <input id="mark-subject" type="text" required placeholder="e.g. Operating Systems" class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#686D76] mb-1" for="mark-score">Score</label>
+            <input id="mark-score" type="number" min="0" value="43" required class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#686D76] mb-1" for="mark-max">Out of</label>
+            <input id="mark-max" type="number" min="1" value="50" required class="w-full rounded-xl border border-[#E5E3DC] px-3 py-2 text-xs focus:border-[#5A748E] focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" class="btn-dark w-full rounded-xl py-2.5 text-xs font-semibold">Add Score</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- In-Page Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 md:bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1A1C1E] px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'attendly_minimal_state_v2';
+      const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      const DEFAULT_STATE = {
+        targetPct: 75,
+        activeDay: 'Thu',
+        simAttend: 0,
+        simMiss: 0,
+        subjects: [
+          { id: 'math', name: 'Math', attended: 17, total: 20 },
+          { id: 'physics', name: 'Physics', attended: 15, total: 21 },
+          { id: 'chemistry', name: 'Chemistry', attended: 13, total: 19 },
+          { id: 'ds', name: 'Data Structures', attended: 15, total: 17 },
+          { id: 'ca', name: 'Computer Architecture', attended: 13, total: 17 }
+        ],
+        schedule: {
+          Mon: [
+            { id: 'm1', time: '09:00 – 10:30', subjectId: 'math', name: 'Math', room: 'Hall A', status: 'present', nextIn: '9:00 AM' },
+            { id: 'm2', time: '11:00 – 12:30', subjectId: 'physics', name: 'Physics', room: 'Room 104', status: 'present', nextIn: '11:00 AM' }
+          ],
+          Tue: [
+            { id: 't1', time: '10:00 – 11:30', subjectId: 'chemistry', name: 'Chemistry', room: 'Lab 2', status: 'absent', nextIn: '10:00 AM' },
+            { id: 't2', time: '13:30 – 15:00', subjectId: 'ca', name: 'Computer Architecture', room: 'Room 305', status: 'present', nextIn: '1:30 PM' }
+          ],
+          Wed: [
+            { id: 'w1', time: '09:00 – 10:30', subjectId: 'ds', name: 'Data Structures', room: 'Room 302', status: 'present', nextIn: '9:00 AM' },
+            { id: 'w2', time: '11:30 – 13:00', subjectId: 'math', name: 'Math', room: 'Hall B', status: 'present', nextIn: '11:30 AM' }
+          ],
+          Thu: [
+            { id: 'lec1', time: '09:00 – 10:30', subjectId: 'ds', name: 'Data Structures', room: 'Room 302', status: 'upcoming', nextIn: 'in 25 mins' },
+            { id: 'lec2', time: '11:00 – 12:30', subjectId: 'math', name: 'Math', room: 'Hall B', status: 'upcoming', nextIn: 'at 11:00 AM' },
+            { id: 'lec3', time: '14:00 – 15:30', subjectId: 'physics', name: 'Physics', room: 'Lab 4', status: 'upcoming', nextIn: 'at 2:00 PM' }
+          ],
+          Fri: [
+            { id: 'f1', time: '09:30 – 11:00', subjectId: 'ca', name: 'Computer Architecture', room: 'Room 301', status: 'upcoming', nextIn: '9:30 AM' },
+            { id: 'f2', time: '14:00 – 15:30', subjectId: 'chemistry', name: 'Chemistry', room: 'Room 108', status: 'upcoming', nextIn: '2:00 PM' }
+          ],
+          Sat: [
+            { id: 's1', time: '10:00 – 11:30', subjectId: 'ds', name: 'Data Structures Lab', room: 'Lab 1', status: 'upcoming', nextIn: '10:00 AM' }
+          ]
+        },
+        marks: [
+          { id: 'mk1', subject: 'Data Structures', score: 46, max: 50 },
+          { id: 'mk2', subject: 'Calculus', score: 44, max: 50 },
+          { id: 'mk3', subject: 'Physics', score: 39, max: 50 },
+          { id: 'mk4', subject: 'Chemistry Lab', score: 42, max: 50 }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let deferredInstallPrompt = null;
+
+      // Dynamic Web App Manifest
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#1A1C1E"/><path d="M56 136V96M96 136V56M136 136V76" stroke="#F5F4F0" stroke-width="14" stroke-linecap="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+        const manifest = {
+          name: 'Attendly — Student Attendance & Marks',
+          short_name: 'Attendly',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F5F4F0',
+          theme_color: '#F5F4F0',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+      }
+
+      function classesNeeded(attended, total, targetPct) {
+        const t = targetPct / 100;
+        if (total === 0 || attended / total >= t) return 0;
+        return Math.ceil((t * total - attended) / (1 - t));
+      }
+
+      function classesCanMiss(attended, total, targetPct) {
+        const t = targetPct / 100;
+        if (total === 0 || attended / total < t) return 0;
+        return Math.floor((attended - t * total) / t);
+      }
+
+      function getGrade(pct) {
+        if (pct >= 90) return { label: 'A+', cls: 'sage-pill' };
+        if (pct >= 85) return { label: 'A', cls: 'sage-pill' };
+        if (pct >= 80) return { label: 'A-', cls: 'sage-pill' };
+        if (pct >= 75) return { label: 'B+', cls: 'slate-pill' };
+        if (pct >= 65) return { label: 'B', cls: 'slate-pill' };
+        return { label: 'C+', cls: 'terra-pill' };
+      }
+
+      function renderToday() {
+        const totalAttended = state.subjects.reduce((s, x) => s + x.attended, 0);
+        const totalClasses = state.subjects.reduce((s, x) => s + x.total, 0);
+        const pct = totalClasses > 0 ? Math.round((totalAttended / totalClasses) * 100) : 0;
+
+        document.getElementById('overall-pct').textContent = pct + '%';
+        document.getElementById('overall-totals').textContent = `${totalAttended} / ${totalClasses} classes attended`;
+
+        const arc = document.getElementById('overall-arc');
+        const offset = 251.3 - (251.3 * Math.min(100, Math.max(0, pct))) / 100;
+        arc.style.strokeDashoffset = offset.toFixed(1);
+        arc.style.stroke = pct >= state.targetPct ? '#5F956E' : '#5A748E';
+
+        const angleRad = Math.PI * (1 - state.targetPct / 100);
+        const tick = document.getElementById('target-tick');
+        tick.setAttribute('x1', (100 + 73 * Math.cos(angleRad)).toFixed(1));
+        tick.setAttribute('y1', (100 - 73 * Math.sin(angleRad)).toFixed(1));
+        tick.setAttribute('x2', (100 + 87 * Math.cos(angleRad)).toFixed(1));
+        tick.setAttribute('y2', (100 - 87 * Math.sin(angleRad)).toFixed(1));
+
+        const needed = classesNeeded(totalAttended, totalClasses, state.targetPct);
+        const canMiss = classesCanMiss(totalAttended, totalClasses, state.targetPct);
+        const helperEl = document.getElementById('overall-helper');
+        if (needed > 0) {
+          helperEl.innerHTML = `Attend <strong class="text-[#1A1C1E]">${needed} more ${needed === 1 ? 'class' : 'classes'}</strong> to reach ${state.targetPct}%`;
+        } else {
+          helperEl.innerHTML = `On track · You can miss <strong class="text-[#3E6E4B]">${canMiss} ${canMiss === 1 ? 'class' : 'classes'}</strong> safely`;
+        }
+
+        // Day Pills
+        const dayPillsEl = document.getElementById('day-pills');
+        dayPillsEl.innerHTML = DAYS.map(d => {
+          const active = d === state.activeDay;
+          return `<button type="button" data-day="${d}" class="flex-1 rounded-lg py-1 text-[11px] font-semibold transition cursor-pointer ${active ? 'bg-white text-[#1A1C1E] shadow-xs' : 'text-[#686D76] hover:text-[#1A1C1E]'}">${d}</button>`;
+        }).join('');
+
+        const dayLectures = state.schedule[state.activeDay] || [];
+        document.getElementById('today-lectures-count').textContent = `${dayLectures.length} ${dayLectures.length === 1 ? 'Lecture' : 'Lectures'}`;
+
+        // Next Class
+        const nextLec = dayLectures.find(l => l.status === 'upcoming') || dayLectures[0];
+        const nextBtn = document.getElementById('btn-next-present');
+        if (nextLec) {
+          document.getElementById('next-class-name').textContent = nextLec.name;
+          document.getElementById('next-class-meta').textContent = `${nextLec.nextIn || nextLec.time} · ${nextLec.room}`;
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = nextLec.status === 'present' ? 'Marked ✓' : 'Mark Present';
+          nextBtn.disabled = nextLec.status !== 'upcoming';
+          nextBtn.classList.toggle('opacity-50', nextLec.status !== 'upcoming');
+        } else {
+          document.getElementById('next-class-name').textContent = 'No lectures scheduled';
+          document.getElementById('next-class-meta').textContent = `${state.activeDay} · Tap + Lecture to add`;
+          nextBtn.style.display = 'none';
+        }
+
+        const listEl = document.getElementById('lectures-list');
+        if (dayLectures.length === 0) {
+          listEl.innerHTML = `<p class="py-4 text-center text-xs text-[#8A8F98]">No classes on ${state.activeDay}. Tap + Lecture to add one.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = dayLectures.map((lec, idx) => {
+          const isLast = idx === dayLectures.length - 1;
+          const dotColor = lec.status === 'present' ? 'bg-[#5F956E]' : lec.status === 'absent' ? 'bg-[#C1684E]' : 'bg-[#5A748E]';
+          return `
+            <div class="relative flex items-start justify-between gap-2 pl-5">
+              ${!isLast ? '<div class="absolute left-[5px] top-3 bottom-[-14px] w-[1px] bg-[#E5E3DC]"></div>' : ''}
+              <span class="absolute left-0 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white ${dotColor} shadow-xs"></span>
+              <div class="min-w-0">
+                <p class="text-[11px] font-medium text-[#686D76]">${lec.time}</p>
+                <p class="text-xs font-semibold text-[#1A1C1E] truncate">${lec.name}</p>
+                <p class="text-[11px] text-[#8A8F98]">${lec.room}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0 pt-0.5">
+                <button type="button" data-lec="${lec.id}" data-act="present" class="cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium border ${lec.status === 'present' ? 'bg-[#EAF3EC] border-[#5F956E] text-[#3E6E4B]' : 'border-[#E5E3DC] text-[#686D76] hover:bg-[#F9F8F5]'}">P</button>
+                <button type="button" data-lec="${lec.id}" data-act="absent" class="cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-medium border ${lec.status === 'absent' ? 'bg-[#F9ECE8] border-[#C1684E] text-[#A24C34]' : 'border-[#E5E3DC] text-[#686D76] hover:bg-[#F9F8F5]'}">A</button>
+                <button type="button" data-del-lec="${lec.id}" class="cursor-pointer rounded-full px-1.5 py-1 text-[11px] text-[#8A8F98] hover:text-[#A24C34]" title="Remove lecture">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAttendance() {
+        document.getElementById('target-select').value = String(state.targetPct);
+        document.getElementById('target-line-label').textContent = `${state.targetPct}% Target`;
+        document.getElementById('target-dashed-line').style.left = `${state.targetPct}%`;
+
+        // Simulator
+        const totalAtt = state.subjects.reduce((s, x) => s + x.attended, 0);
+        const totalCls = state.subjects.reduce((s, x) => s + x.total, 0);
+        const simAtt = totalAtt + state.simAttend;
+        const simTot = totalCls + state.simAttend + state.simMiss;
+        const simPct = simTot > 0 ? Math.round((simAtt / simTot) * 100) : 0;
+
+        document.getElementById('sim-att-val').textContent = `${state.simAttend} ${state.simAttend === 1 ? 'class' : 'classes'}`;
+        document.getElementById('sim-miss-val').textContent = `${state.simMiss} ${state.simMiss === 1 ? 'class' : 'classes'}`;
+        const simBadge = document.getElementById('sim-result-badge');
+        simBadge.textContent = `Projected: ${simPct}%`;
+        simBadge.className = `pill-badge ${simPct >= state.targetPct ? 'sage-pill' : 'terra-pill'}`;
+
+        const listEl = document.getElementById('subjects-list');
+        listEl.innerHTML = state.subjects.map(sub => {
+          const pct = sub.total > 0 ? Math.round((sub.attended / sub.total) * 100) : 0;
+          const isSafe = pct >= state.targetPct;
+          const needed = classesNeeded(sub.attended, sub.total, state.targetPct);
+          const barColor = isSafe ? 'bg-[#6F9E7D]' : 'bg-[#C97860]';
+          const statusText = isSafe
+            ? `<span class="text-[#3E6E4B]">${pct}% · Safe</span>`
+            : `<span class="text-[#A24C34]">${pct}% · +${needed} ${needed === 1 ? 'class' : 'classes'} needed</span>`;
+
+          return `
+            <div class="rounded-xl border border-[#ECEAE3] bg-[#FDFCFA] p-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-[#1A1C1E] truncate">${sub.name}</p>
+                  <p class="mt-0.5 text-[11px] font-medium">${statusText} <span class="text-[#8A8F98]">(${sub.attended}/${sub.total})</span></p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-sub="${sub.id}" data-delta="present" class="btn-ghost rounded-lg px-2 py-1 text-[11px] font-semibold" title="Mark Present">+P</button>
+                  <button type="button" data-sub="${sub.id}" data-delta="absent" class="btn-ghost rounded-lg px-2 py-1 text-[11px] font-semibold text-[#A24C34]" title="Mark Absent">+A</button>
+                  <button type="button" data-del-sub="${sub.id}" class="cursor-pointer rounded-lg px-1.5 py-1 text-[11px] text-[#8A8F98] hover:text-[#A24C34]" title="Delete subject">✕</button>
+                </div>
+              </div>
+              <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EAE8E1]">
+                <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderMarks() {
+        const pcts = state.marks.map(m => (m.max > 0 ? (m.score / m.max) * 100 : 0));
+        const avgPct = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0;
+        const gpa = Math.min(4.0, (avgPct / 100) * 4.0 + 0.38).toFixed(2);
+
+        document.getElementById('gpa-value').textContent = `${gpa} GPA`;
+        document.getElementById('avg-score-badge').textContent = `Avg ${avgPct}%`;
+
+        const pts = pcts.length >= 2 ? pcts : [78, 84, avgPct];
+        const w = 268;
+        const h = 65;
+        const coords = pts.map((p, i) => {
+          const x = 6 + (i / (pts.length - 1)) * w;
+          const y = 72 - ((Math.min(100, Math.max(40, p)) - 40) / 60) * h;
+          return [x, y];
+        });
+        const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`).join(' ');
+        const areaD = `${lineD} L ${coords[coords.length - 1][0].toFixed(1)} 80 L ${coords[0][0].toFixed(1)} 80 Z`;
+        document.getElementById('gpa-line').setAttribute('d', lineD);
+        document.getElementById('gpa-area').setAttribute('d', areaD);
+        document.getElementById('gpa-dot').setAttribute('cx', coords[coords.length - 1][0].toFixed(1));
+        document.getElementById('gpa-dot').setAttribute('cy', coords[coords.length - 1][1].toFixed(1));
+
+        const listEl = document.getElementById('marks-list');
+        if (state.marks.length === 0) {
+          listEl.innerHTML = `<p class="py-3 text-center text-xs text-[#8A8F98]">No scores yet. Tap + Score to add one.</p>`;
+          return;
+        }
+        listEl.innerHTML = state.marks.map(m => {
+          const pct = m.max > 0 ? Math.round((m.score / m.max) * 100) : 0;
+          const grade = getGrade(pct);
+          return `
+            <div class="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
+              <span class="text-xs font-medium text-[#1A1C1E]">${m.subject}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-[#686D76]">${m.score}/${m.max}</span>
+                <span class="pill-badge ${grade.cls} w-8 justify-center">${grade.label}</span>
+                <button type="button" data-del-mark="${m.id}" class="cursor-pointer px-1 text-[11px] text-[#8A8F98] hover:text-[#A24C34]" title="Delete score">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderToday();
+        renderAttendance();
+        renderMarks();
+        saveState();
+      }
+
+      // Day Pills Click
+      document.getElementById('day-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-day]');
+        if (!btn) return;
+        state.activeDay = btn.dataset.day;
+        renderAll();
+      });
+
+      // Lectures List Click (P / A / Delete)
+      document.getElementById('lectures-list').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-del-lec]');
+        if (delBtn) {
+          const id = delBtn.dataset.delLec;
+          state.schedule[state.activeDay] = (state.schedule[state.activeDay] || []).filter(l => l.id !== id);
+          renderAll();
+          showToast('Lecture removed');
+          return;
+        }
+        const btn = e.target.closest('button[data-lec]');
+        if (!btn) return;
+        const dayLectures = state.schedule[state.activeDay] || [];
+        const lec = dayLectures.find(l => l.id === btn.dataset.lec);
+        if (!lec) return;
+        const act = btn.dataset.act;
+        if (lec.status === act) return;
+
+        const sub = state.subjects.find(s => s.id === lec.subjectId);
+        if (sub) {
+          if (lec.status === 'upcoming') {
+            sub.total += 1;
+            if (act === 'present') sub.attended += 1;
+          } else if (lec.status === 'present' && act === 'absent') {
+            sub.attended = Math.max(0, sub.attended - 1);
+          } else if (lec.status === 'absent' && act === 'present') {
+            sub.attended += 1;
+          }
+        }
+        lec.status = act;
+        renderAll();
+        showToast(`${lec.name} marked ${act}`);
+      });
+
+      // Next Class Quick Mark Present
+      document.getElementById('btn-next-present').addEventListener('click', () => {
+        const dayLectures = state.schedule[state.activeDay] || [];
+        const nextLec = dayLectures.find(l => l.status === 'upcoming');
+        if (!nextLec) return;
+        const sub = state.subjects.find(s => s.id === nextLec.subjectId);
+        if (sub) {
+          sub.total += 1;
+          sub.attended += 1;
+        }
+        nextLec.status = 'present';
+        renderAll();
+        showToast(`${nextLec.name} marked present`);
+      });
+
+      // Simulator Steppers
+      document.getElementById('sim-att-plus').addEventListener('click', () => { state.simAttend += 1; renderAll(); });
+      document.getElementById('sim-att-minus').addEventListener('click', () => { state.simAttend = Math.max(0, state.simAttend - 1); renderAll(); });
+      document.getElementById('sim-miss-plus').addEventListener('click', () => { state.simMiss += 1; renderAll(); });
+      document.getElementById('sim-miss-minus').addEventListener('click', () => { state.simMiss = Math.max(0, state.simMiss - 1); renderAll(); });
+
+      // Subjects List Click (+P / +A / Delete)
+      document.getElementById('subjects-list').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-del-sub]');
+        if (delBtn) {
+          state.subjects = state.subjects.filter(s => s.id !== delBtn.dataset.delSub);
+          renderAll();
+          showToast('Subject removed');
+          return;
+        }
+        const btn = e.target.closest('button[data-sub]');
+        if (!btn) return;
+        const sub = state.subjects.find(s => s.id === btn.dataset.sub);
+        if (!sub) return;
+        sub.total += 1;
+        if (btn.dataset.delta === 'present') {
+          sub.attended += 1;
+          showToast(`+1 Present in ${sub.name}`);
+        } else {
+          showToast(`+1 Absent in ${sub.name}`);
+        }
+        renderAll();
+      });
+
+      // Marks List Delete
+      document.getElementById('marks-list').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-del-mark]');
+        if (!delBtn) return;
+        state.marks = state.marks.filter(m => m.id !== delBtn.dataset.delMark);
+        renderAll();
+        showToast('Score removed');
+      });
+
+      // Target Selector
+      document.getElementById('target-select').addEventListener('change', (e) => {
+        state.targetPct = parseInt(e.target.value, 10) || 75;
+        renderAll();
+        showToast(`Target updated to ${state.targetPct}%`);
+      });
+
+      // Reset Demo
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        renderAll();
+        showToast('Demo data reset');
+      });
+
+      // Mobile Tabs
+      const tabs = {
+        today: document.getElementById('panel-today'),
+        attendance: document.getElementById('panel-attendance'),
+        marks: document.getElementById('panel-marks')
+      };
+      document.querySelectorAll('.mobile-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          Object.keys(tabs).forEach(k => {
+            if (k === target) {
+              tabs[k].classList.remove('hidden');
+            } else {
+              tabs[k].classList.add('hidden');
+            }
+          });
+          document.querySelectorAll('.mobile-tab').forEach(b => {
+            b.classList.toggle('tab-btn-active', b.dataset.tab === target);
+            b.classList.toggle('tab-btn-inactive', b.dataset.tab !== target);
+          });
+        });
+      });
+
+      // Modals Helper (with backdrop & Escape support)
+      function toggleModal(id, open) {
+        const el = document.getElementById(id);
+        el.classList.toggle('hidden', !open);
+        el.classList.toggle('flex', open);
+      }
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) toggleModal(backdrop.id, false);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop').forEach(b => toggleModal(b.id, false));
+        }
+      });
+
+      // Install Modal & Actions
+      document.getElementById('btn-install-top').addEventListener('click', () => toggleModal('install-modal', true));
+      document.getElementById('btn-install-banner').addEventListener('click', () => toggleModal('install-modal', true));
+      document.getElementById('close-install-modal').addEventListener('click', () => toggleModal('install-modal', false));
+      document.getElementById('btn-dismiss-banner').addEventListener('click', () => {
+        document.getElementById('pwa-banner').classList.add('hidden');
+      });
+
+      document.getElementById('btn-native-install').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            showToast('Attendly installed!');
+            toggleModal('install-modal', false);
+          }
+          deferredInstallPrompt = null;
+        } else {
+          const guide = document.getElementById('install-guide-box');
+          guide.classList.add('ring-2', 'ring-[#5F956E]');
+          setTimeout(() => guide.classList.remove('ring-2', 'ring-[#5F956E]'), 1200);
+          showToast('Follow the browser steps or download the app below');
+        }
+      });
+
+      document.getElementById('btn-download-html').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'attendly-app.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Downloaded attendly-app.html');
+      });
+
+      // Add Lecture Modal
+      document.getElementById('btn-add-lecture').addEventListener('click', () => {
+        const sel = document.getElementById('lec-subject');
+        sel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        toggleModal('lecture-modal', true);
+      });
+      document.getElementById('close-lecture-modal').addEventListener('click', () => toggleModal('lecture-modal', false));
+      document.getElementById('lecture-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const subjectId = document.getElementById('lec-subject').value;
+        const sub = state.subjects.find(s => s.id === subjectId);
+        const time = document.getElementById('lec-time').value.trim();
+        const room = document.getElementById('lec-room').value.trim();
+        if (!sub || !time) return;
+        if (!state.schedule[state.activeDay]) state.schedule[state.activeDay] = [];
+        state.schedule[state.activeDay].push({
+          id: 'lec_' + Date.now(),
+          time,
+          subjectId: sub.id,
+          name: sub.name,
+          room: room || 'Room 101',
+          status: 'upcoming',
+          nextIn: time
+        });
+        toggleModal('lecture-modal', false);
+        renderAll();
+        showToast(`Added ${sub.name} on ${state.activeDay}`);
+      });
+
+      // Add Subject Modal
+      document.getElementById('btn-add-subject').addEventListener('click', () => toggleModal('subject-modal', true));
+      document.getElementById('close-subject-modal').addEventListener('click', () => toggleModal('subject-modal', false));
+      document.getElementById('subject-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('subj-name').value.trim();
+        const attended = Math.max(0, parseInt(document.getElementById('subj-attended').value, 10) || 0);
+        const total = Math.max(attended, parseInt(document.getElementById('subj-total').value, 10) || 1);
+        if (!name) return;
+        state.subjects.push({ id: 'sub_' + Date.now(), name, attended, total });
+        toggleModal('subject-modal', false);
+        e.target.reset();
+        renderAll();
+        showToast(`Added ${name}`);
+      });
+
+      // Add Marks Modal
+      document.getElementById('btn-add-mark').addEventListener('click', () => toggleModal('mark-modal', true));
+      document.getElementById('close-mark-modal').addEventListener('click', () => toggleModal('mark-modal', false));
+      document.getElementById('mark-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const subject = document.getElementById('mark-subject').value.trim();
+        const max = Math.max(1, parseInt(document.getElementById('mark-max').value, 10) || 50);
+        const score = Math.min(max, Math.max(0, parseInt(document.getElementById('mark-score').value, 10) || 0));
+        if (!subject) return;
+        state.marks.unshift({ id: 'm_' + Date.now(), subject, score, max });
+        toggleModal('mark-modal', false);
+        e.target.reset();
+        renderAll();
+        showToast(`Added score for ${subject}`);
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
